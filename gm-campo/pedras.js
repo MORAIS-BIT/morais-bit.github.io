@@ -1,8 +1,8 @@
-/* GM Campo: identificador de pedras por testes simples de campo. Funciona sem internet. Usa abre, ficha, novo, e, $ de campo.js */
+/* Identificador de rochas e minerais por testes simples de campo. Funciona sem internet. Usa abre, ficha, novo, e, $ de campo.js */
 const PQ=[
  ['c','Qual é a cor principal?',2,{dou:'Dourada',ama:'Amarela',mar:'Marrom',ver:'Vermelha',ros:'Rosa',rox:'Roxa',azu:'Azul',vde:'Verde',bra:'Branca',tra:'Transparente',cin:'Cinza ou prateada',pre:'Preta'}],
  ['b','Como é o brilho?',2,{M:'De metal',V:'De vidro ou pérola',F:'Sem brilho, fosca'},'Olhe numa parte recém-quebrada.'],
- ['d','O que risca o quê?',3,{u:'A unha risca a pedra',f:'Só o canivete risca a pedra',v:'O canivete não risca; a pedra risca vidro'},'Teste numa parte limpa e sem alteração.'],
+ ['d','O que risca o quê?',3,{u:'A unha risca a rocha',f:'Só o canivete risca a rocha',v:'O canivete não risca; a rocha risca vidro'},'Teste numa parte limpa e sem alteração.'],
  ['t','Qual é a cor do pó?',3,{bra:'Branco ou sem cor',pre:'Preto',cin:'Cinza',ver:'Vermelho ou marrom-avermelhado',ama:'Amarelo ou marrom',dou:'Dourado',vde:'Verde'},'Esfregue no lado sem esmalte de um azulejo.'],
  ['i','O ímã puxa?',3,{s:'Puxa forte',f:'Puxa fraco',n:'Não puxa'}],
  ['a','Pingando ácido muriático diluído, ferve?',3,{s:'Ferve, faz bolhas',n:'Não ferve'},'Use luva e óculos, só uma gota, em lugar aberto. Se não tiver, pule.'],
@@ -67,12 +67,12 @@ const PD=[
 function pedraAchar(R){const k=PQ.filter(q=>R[q[0]]);if(!k.length)return[];
  return PD.map(m=>{let s=0,mx=0,ok=[],no=[];for(const q of k){mx+=q[2];if(m.r[q[0]].includes(R[q[0]])){s+=q[2]+(m.r[q[0]].length===1?.2:0);ok.push(q[0])}else{s-=q[2];no.push(q[0])}}return{m,s:s/mx,ok,no}}).sort((a,b)=>b.s-a.s)}
 function pedra(R={}){
- abre(`<h2>Identificar pedra</h2><p class="n">Responda o que souber e pule o resto. Quanto mais testes, melhor. Funciona sem internet.</p>${PQ.map(([k,t,,o,d])=>`<label>${t}${d?`<br><span class="n">${d}</span>`:''}<select data-p="${k}"><option value="">Não sei, pular</option>${Object.entries(o).map(([v,n])=>`<option value="${v}"${R[k]===v?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')}<div class="b"><button class="f" id="pv">Ver o que pode ser</button><button data-x>Fechar</button></div>`);
+ abre(`<h2>Identificar rocha ou mineral</h2><p class="n">Responda o que souber e pule o resto. Quanto mais testes, melhor. Funciona sem internet.</p>${PQ.map(([k,t,,o,d])=>`<label>${t}${d?`<br><span class="n">${d}</span>`:''}<select data-p="${k}"><option value="">Não sei, pular</option>${Object.entries(o).map(([v,n])=>`<option value="${v}"${R[k]===v?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')}<div class="b"><button class="f" id="pv">Ver o que pode ser</button><button data-x>Fechar</button></div>`);
  $('dl').scrollTop=0;
  $('pv').onclick=()=>{const r={};$('dl').querySelectorAll('[data-p]').forEach(s=>{if(s.value)r[s.dataset.p]=s.value});if(Object.keys(r).length<3)return alert('Responda pelo menos 3 perguntas.');pedraVer(r)}}
 function pedraVer(R){const n=Object.keys(R).length,L=pedraAchar(R).filter(x=>x.s>.2).slice(0,5),pq=k=>PQ.find(q=>q[0]===k)[1].replace('?','').toLowerCase(),
  falta=PQ.filter(q=>!R[q[0]]).sort((a,b)=>b[2]-a[2]).slice(0,2).map(q=>q[1]);
- abre(`<h2>Pode ser</h2>${L.map((x,i)=>`<div class="l"><b>${i+1}. ${e(x.m.n)}</b> <span class="n">${x.m.g}, combina em ${x.ok.length} de ${n} testes</span><br>${e(x.m.h)}${x.no.length?`<br><span class="n">Não combinou: ${e(x.no.map(pq).join('; '))}.</span>`:''}</div>`).join('')||'<p>Nenhuma pedra da lista combinou bem. Repita os testes numa parte limpa.</p>'}${falta.length?`<p>Para acertar mais, teste também: <b>${e(falta.join(' '))}</b></p>`:''}<p class="n">É uma indicação de campo, não um laudo. Teor e valor, só com análise de laboratório.</p><div class="b">${L.length?'<button class="f" id="pg">Guardar como amostra no mapa</button>':''}<button id="pr">Mudar respostas</button><button data-x>Fechar</button></div>`);
+ abre(`<h2>Pode ser</h2>${L.map((x,i)=>`<div class="l"><b>${i+1}. ${e(x.m.n)}</b> <span class="n">${x.m.g}, combina em ${x.ok.length} de ${n} testes</span><br>${e(x.m.h)}${x.no.length?`<br><span class="n">Não combinou: ${e(x.no.map(pq).join('; '))}.</span>`:''}</div>`).join('')||'<p>Nenhuma rocha ou mineral da lista combinou bem. Repita os testes numa parte limpa.</p>'}${falta.length?`<p>Para acertar mais, teste também: <b>${e(falta.join(' '))}</b></p>`:''}<p class="n">É uma indicação de campo, não um laudo. Teor e valor, só com análise de laboratório.</p><div class="b">${L.length?'<button class="f" id="pg">Guardar como amostra no mapa</button>':''}<button id="pr">Mudar respostas</button><button data-x>Fechar</button></div>`);
  $('dl').scrollTop=0;$('pr').onclick=()=>pedra(R);
  if(L.length)$('pg').onclick=()=>{const c=map.getCenter(),g=gps?[gps.la,gps.lo]:[c.lat,c.lng];
   const nota='Pode ser: '+L.slice(0,3).map(x=>x.m.n).join(', ')+'.\nTestes: '+PQ.filter(q=>R[q[0]]).map(q=>q[1].replace('?',': ')+q[3][R[q[0]]]).join('; ')+'.';
