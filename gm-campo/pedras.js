@@ -64,8 +64,9 @@ const PD=[
  ['Itabirito (formação ferrífera)','Rocha','c cin pre ver|b M F|d v f|t ver pre|i n f s|a n|p p|q q|x fai','Faixas de ferro e quartzo.']
 ].map(([n,g,r,h])=>({n,g,h,r:Object.fromEntries(r.split('|').map(s=>{const[k,...v]=s.split(' ');return[k,v]}))}));
 /* compara as respostas; quem erra um teste forte perde mais do que quem erra a cor */
+/* no empate, ouro nunca passa na frente de pirita, calcopirita ou outro */
 function pedraAchar(R){const k=PQ.filter(q=>R[q[0]]);if(!k.length)return[];
- return PD.map(m=>{let s=0,mx=0,ok=[],no=[];for(const q of k){mx+=q[2];if(m.r[q[0]].includes(R[q[0]])){s+=q[2]+(m.r[q[0]].length===1?.2:0);ok.push(q[0])}else{s-=q[2];no.push(q[0])}}return{m,s:s/mx,ok,no}}).sort((a,b)=>b.s-a.s)}
+ return PD.map(m=>{let s=0,mx=0,ok=[],no=[];for(const q of k){mx+=q[2];if(m.r[q[0]].includes(R[q[0]])){s+=q[2]+(m.r[q[0]].length===1?.2:0);ok.push(q[0])}else{s-=q[2];no.push(q[0])}}return{m,s:s/mx,ok,no}}).sort((a,b)=>Math.abs(b.s-a.s)>1e-9?b.s-a.s:(a.m.n==='Ouro')-(b.m.n==='Ouro'))}
 function pedra(R={}){
  abre(`<h2>Identificar rocha ou mineral</h2><p class="n">Responda o que souber e pule o resto. Quanto mais testes, melhor. Funciona sem internet.</p>${PQ.map(([k,t,,o,d])=>`<label>${t}${d?`<br><span class="n">${d}</span>`:''}<select data-p="${k}"><option value="">Não sei, pular</option>${Object.entries(o).map(([v,n])=>`<option value="${v}"${R[k]===v?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')}<div class="b"><button class="f" id="pv">Ver o que pode ser</button><button data-x>Fechar</button></div>`);
  $('dl').scrollTop=0;
@@ -74,6 +75,6 @@ function pedraVer(R){const n=Object.keys(R).length,L=pedraAchar(R).filter(x=>x.s
  falta=PQ.filter(q=>!R[q[0]]).sort((a,b)=>b[2]-a[2]).slice(0,2).map(q=>q[1]);
  abre(`<h2>Pode ser</h2>${L.map((x,i)=>`<div class="l"><b>${i+1}. ${e(x.m.n)}</b> <span class="n">${x.m.g}, combina em ${x.ok.length} de ${n} testes</span><br>${e(x.m.h)}${x.no.length?`<br><span class="n">Não combinou: ${e(x.no.map(pq).join('; '))}.</span>`:''}</div>`).join('')||'<p>Nenhuma rocha ou mineral da lista combinou bem. Repita os testes numa parte limpa.</p>'}${falta.length?`<p>Para acertar mais, teste também: <b>${e(falta.join(' '))}</b></p>`:''}<p class="n">É uma indicação de campo, não um laudo. Teor e valor, só com análise de laboratório.</p><div class="b">${L.length?'<button class="f" id="pg">Guardar como amostra no mapa</button>':''}<button id="pr">Mudar respostas</button><button data-x>Fechar</button></div>`);
  $('dl').scrollTop=0;$('pr').onclick=()=>pedra(R);
- if(L.length)$('pg').onclick=()=>{const c=map.getCenter(),g=gps?[gps.la,gps.lo]:[c.lat,c.lng];
+ if(L.length)$('pg').onclick=()=>onde((g,ac,al)=>{
   const nota='Pode ser: '+L.slice(0,3).map(x=>x.m.n).join(', ')+'.\nTestes: '+PQ.filter(q=>R[q[0]]).map(q=>q[1].replace('?',': ')+q[3][R[q[0]]]).join('; ')+'.';
-  ficha({id:id(),w:T.id,k:'pt',nome:'Amostra '+(itens.filter(i=>i.k==='pt'&&i.tipo==='Amostra').length+1),tipo:'Amostra',nota,p:g,ac:gps?gps.ac:null,al:null,t:Date.now(),fotos:[]},true)}}
+  ficha({id:id(),w:T.id,k:'pt',nome:'Amostra '+(itens.filter(i=>i.k==='pt'&&i.tipo==='Amostra').length+1),tipo:'Amostra',nota,p:g,ac,al,t:Date.now(),fotos:[]},true)},()=>pedraVer(R))}
