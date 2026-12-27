@@ -1,4 +1,8 @@
-const V='gm-agua-v7',A=['./','index.html','campo.css','campo.js','manifest.json','icone.png','lib/leaflet.css','lib/leaflet.js'];
+const V='gm-agua-v12',A=['./','index.html','campo.css','campo.js','manifest.json','icone.png','grupo.png','lib/leaflet.css','lib/leaflet.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('gm-agua-v')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(k=>k.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+/* internet primeiro; se demorar mais de 2,5 s, ou o servidor der erro, abre o que esta guardado e atualiza por tras */
+let lenta=0;
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;let ja=false;const rede=fetch(e.request,{cache:'no-cache'}).then(r=>{ja=true;lenta=0;if(r.ok){const c=r.clone();e.waitUntil(caches.open(V).then(k=>k.put(e.request,c)).catch(()=>{}))}return r}),guardado=()=>caches.open(V).then(k=>k.match(e.request,{ignoreSearch:true}));
+ e.waitUntil(rede.then(()=>{},()=>{}));
+ e.respondWith(Promise.race([rede.then(r=>r.ok?r:Promise.reject(r)),new Promise((_,n)=>setTimeout(()=>{if(!ja)lenta=Date.now();n()},Date.now()-lenta<30000?0:2500))]).catch(()=>guardado().then(r=>r||rede)))});

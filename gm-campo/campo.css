@@ -20,3 +20,4 @@ button.f{background:#ECB234;color:#13241f;border-color:#ECB234;font-weight:600}d
 
 #faixa button{min-height:40px;padding:6px 10px}#faixa span{flex:1}
 #faixa{padding-bottom:30px}
+@media(max-width:350px){.ds{grid-template-columns:repeat(5,1fr)}}

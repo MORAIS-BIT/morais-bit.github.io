@@ -5,17 +5,23 @@ const comp=r=>r.reduce((s,p,i)=>i?s+map.distance(r[i-1],p):0,0),har=r=>{const k=
 function perto(r,q,de,ate){const kx=Math.cos(q[0]*Math.PI/180)*111320,ky=110574;let m={d:1/0};for(let i=de;i<Math.min(ate,r.length-1);i++){const ax=(r[i][1]-q[1])*kx,ay=(r[i][0]-q[0])*ky,bx=(r[i+1][1]-q[1])*kx,by=(r[i+1][0]-q[0])*ky,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(ax+t*dx,ay+t*dy);if(d<m.d)m={d,i,p:[r[i][0]+t*(r[i+1][0]-r[i][0]),r[i][1]+t*(r[i+1][1]-r[i][1])]}}return m}
 function seguir(nome,r){r=r.map(p=>[p[0],p[1]]).filter((p,i,l)=>!i||map.distance(l[i-1],p)>.5);if(r.length<2)return aviso('Esta rota é curta demais.');al={nome,p:r.at(-1),rota:r,i:null};rotaL.setLatLngs(r);liga();acorda();faixa();if(!gps)map.fitBounds(rotaL.getBounds(),{padding:[40,40],maxZoom:17})}
 const toca=v=>{try{navigator.vibrate?.(v)}catch{}};
+/* onde estou na rota, do ponto j em diante. A rota pode passar duas vezes no mesmo lugar (ida e volta, circuito): cada metro a frente pesa 0,2 m, para o tremor do GPS nao pular para a volta ou para o fim */
+function adiante(r,a,j,lim){let m={d:1/0},c=1/0;for(let i=j,s=0;i<r.length-1&&s<lim;i++){const p=perto(r,a,i,i+1),k=p.d+.2*(s+map.distance(r[i],p.p));if(k<c)c=k,m=p;s+=map.distance(r[i],r[i+1])}return m}
+/* primeiro trecho, de j em diante, a menos de l metros */
+const entrada=(r,a,j,l)=>{for(let i=j;i<r.length-1;i++)if(perto(r,a,i,i+1).d<=l)return adiante(r,a,i,300);return null};
 /* texto da faixa; também anda na rota e avisa saída e chegada */
 function guia(){const a=[gps.la,gps.lo],r=al.rota,longe=Math.max(40,gps.ac*2);let m;
- if(al.i==null)m=perto(r,a,0,r.length);else{let j=al.i,s=0;while(j<r.length-1&&s<300)s+=map.distance(r[j],r[++j]);m=perto(r,a,al.i,j);if(m.d>longe){const t=perto(r,a,0,r.length);if(t.d<=longe)m=t}}
+ if(al.i==null)m=entrada(r,a,0,longe)||perto(r,a,0,r.length);else{m=adiante(r,a,al.i,300);if(m.d>longe)m=entrada(r,a,al.i,longe)||entrada(r,a,0,longe)||m}
  if(m.d<=longe)al.i=m.i;const falta=map.distance(m.p,r[m.i+1])+comp(r.slice(m.i+1)),fora=m.d>longe;
  if(fora&&!al.fora)toca([300,150,300]);al.fora=fora;alvoL.setLatLngs(fora?[a,m.p]:[]);
  if(!fora&&falta<=Math.max(15,gps.ac)){if(!al.fim){al.fim=1;toca([200,100,200,100,600])}return`<b>Você chegou ao fim: ${e(al.nome)}</b>`}
  const v=fora?m.p:r.slice(m.i+1).find(p=>map.distance(a,p)>12)||r.at(-1),g=rumo(a,v);
  return fora?`<b>Fora da rota</b>: volte ${mt(m.d)} para ${car(g)}`:`${e(al.nome)}: faltam ${mt(falta)}, siga ${Math.round(g)}° ${car(g)}`}
+/* numero seguinte, sem repetir nome que ja existe */
+const prox=(k,n)=>itens.filter(i=>i.k===k).reduce((m,i,q)=>Math.max(m,q+1,i.nome.startsWith(n+' ')&&/^\d{1,6}$/.test(i.nome.slice(n.length+1))?+i.nome.slice(n.length+1):0),0)+1;
 /* guardar o que foi medido */
-function guardaMed(){const r=mede.map(p=>[p.lat,p.lng]);abre(`<h2>Guardar desenho</h2><label>Nome<input id="gn" value="Rota ${itens.filter(i=>i.k==='li').length+1}"></label><label class="c"><input type="radio" name="gt" value="li" checked>Rota, ${mt(comp(r))}</label>${r.length>2?`<label class="c"><input type="radio" name="gt" value="ar">Área, ${nz(har(r),2)} ha</label>`:''}<div class="b"><button class="f" id="gs">Guardar</button><button data-x>Cancelar</button></div><p class="n">Área medida no mapa é aproximada. Não serve para demarcar divisa.</p>`);
- $('dl').querySelectorAll('[name=gt]').forEach(x=>x.onchange=()=>{if(/^(Rota|Área) \d+$/.test($('gn').value))$('gn').value=(x.value==='ar'?'Área ':'Rota ')+(itens.filter(i=>i.k===x.value).length+1)});
+function guardaMed(){const r=mede.map(p=>[p.lat,p.lng]);abre(`<h2>Guardar desenho</h2><label>Nome<input id="gn" value="Rota ${prox('li','Rota')}"></label><label class="c"><input type="radio" name="gt" value="li" checked>Rota, ${mt(comp(r))}</label>${r.length>2?`<label class="c"><input type="radio" name="gt" value="ar">Área, ${nz(har(r),2)} ha</label>`:''}<div class="b"><button class="f" id="gs">Guardar</button><button data-x>Cancelar</button></div><p class="n">Área medida no mapa é aproximada. Não serve para demarcar divisa.</p>`);
+ $('dl').querySelectorAll('[name=gt]').forEach(x=>x.onchange=()=>{if(/^(Rota|Área) \d+$/.test($('gn').value))$('gn').value=x.value==='ar'?'Área '+prox('ar','Área'):'Rota '+prox('li','Rota')});
  $('gs').onclick=async()=>{const k=$('dl').querySelector('[name=gt]:checked').value;try{await poe('item',{id:id(),w:T.id,k,nome:$('gn').value.trim()||'Desenho',t:Date.now(),r:k==='ar'?[r]:r});mede=null;med.clearLayers();$('dl').close();await desenha();faixa()}catch{alert('Não consegui guardar. Veja se há espaço livre no celular.')}}}
 function linha(i){const ar=i.k==='ar',r=ar?i.r[0]:i.r;abre(`<h2>${ar?'Área':'Rota'}</h2><p>${ar?`Área: <b>${nz(har(r)-i.r.slice(1).reduce((s,x)=>s+har(x),0),2)} ha</b><br>Contorno: ${mt(comp([...r,r[0]]))}`:`Distância: <b>${mt(comp(r))}</b>`}</p><label>Nome<input id="ln" value="${e(i.nome)}"></label><div class="b">${ar?'':'<button class="f" id="l1">Seguir a rota</button><button id="l2">Seguir ao contrário</button>'}<button id="lv">Ver no mapa</button></div><div class="b"><button id="ls"${ar?' class="f"':''}>Salvar nome</button><button id="ld">Apagar</button><button data-x>Fechar</button></div>`);
  if(!ar){$('l1').onclick=()=>{$('dl').close();seguir(i.nome,i.r)};$('l2').onclick=()=>{$('dl').close();seguir(i.nome,[...i.r].reverse())}}

@@ -77,4 +77,4 @@ function pedraVer(R){const n=Object.keys(R).length,L=pedraAchar(R).filter(x=>x.s
  $('dl').scrollTop=0;$('pr').onclick=()=>pedra(R);
  if(L.length)$('pg').onclick=()=>onde((g,ac,al)=>{
   const nota='Pode ser: '+L.slice(0,3).map(x=>x.m.n).join(', ')+'.\nTestes: '+PQ.filter(q=>R[q[0]]).map(q=>q[1].replace('?',': ')+q[3][R[q[0]]]).join('; ')+'.';
-  ficha({id:id(),w:T.id,k:'pt',nome:'Amostra '+(itens.filter(i=>i.k==='pt'&&i.tipo==='Amostra').length+1),tipo:'Amostra',nota,p:g,ac,al,t:Date.now(),fotos:[]},true)},()=>pedraVer(R))}
+  ficha({id:id(),w:T.id,k:'pt',nome:'Amostra '+(itens.filter(i=>i.k==='pt'&&i.tipo==='Amostra').reduce((m,i,n)=>Math.max(m,n+1,+(/^Amostra (\d{1,6})$/.exec(i.nome)?.[1]||0)),0)+1),tipo:'Amostra',nota,p:g,ac,al,t:Date.now(),fotos:[]},true)},()=>pedraVer(R))}
