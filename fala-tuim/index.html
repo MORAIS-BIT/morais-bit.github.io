@@ -55,7 +55,7 @@ input[type=text]{font:inherit;padding:10px;border:1px solid #8aa591;border-radiu
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 
-<section class="tela on" id="inicio"><div class="rosto"></div><h1>Fala, Tuim!</h1>
+<section class="tela on" id="inicio"><div class="rosto"></div><h1>Fala, Tuim!</h1><p id="carrega" role="status" style="margin:0;font-size:18px">Trazendo as crianças…</p>
 <button class="grande" id="bt-brincar">Brincar</button><button class="grande b" id="bt-quero">Eu quero…</button>
 <button class="leve" id="bt-pais">Área do papai (segure 2 segundos)</button></section>
 
@@ -89,10 +89,12 @@ let ativas=ler('ativas',['bola','papai','água','au-au','bebê']),cfg={nome:'',c
 // As crianças em 3D. Cada arquivo crianca-<nome>.js traz o rosto, os olhos e a boca de cada som, com os quadros do meio.
 const CRIANCAS=[{id:'maria',m:0},{id:'davi',m:1},{id:'nina',m:0},{id:'leo',m:1}];
 const turma=()=>CRIANCAS.filter(c=>cfg.crianca==='todas'||(cfg.crianca==='menino')===!!c.m);
-const FOTOS={};function carrega(id){return FOTOS[id]||(FOTOS[id]=new Promise(ok=>{const s=document.createElement('script');s.src='crianca-'+id+'.js';s.onerror=()=>{delete FOTOS[id];ok(null)};
- s.onload=()=>{const q=(window.K3||{})[id]||{},f={};let n=Object.keys(q).length;if(!n)return ok(null);for(const k in q){const i=new Image();i.onload=i.onerror=()=>{if(!--n)ok(f)};i.src=q[k];f[k]=i}delete window.K3[id]};document.head.append(s)}))}
+const FOTOS={};
+// Um arquivo de cada vez. A parte leve já deixa falar; os quadros do meio chegam depois e só deixam a boca mais macia.
+const pegaArq=(arq,ch,f)=>new Promise(ok=>{const s=document.createElement('script');s.src=arq;s.onerror=()=>ok(false);s.onload=()=>{const q=(window.K3||{})[ch]||{};let n=Object.keys(q).length;if(!n)return ok(false);for(const k in q){const i=new Image();i.onload=()=>{f[k]=i;if(!--n)ok(true)};i.onerror=()=>{if(!--n)ok(true)};i.src=q[k]}delete window.K3[ch]};document.head.append(s)});
+function carrega(id){return FOTOS[id]||(FOTOS[id]=(async()=>{const f={};if(!await pegaArq('crianca-'+id+'.js',id,f)||!f.base){delete FOTOS[id];return null}f.meioPronto=pegaArq('crianca-'+id+'-meio.js',id+'-m',f);return f})())}
 let quem=0;const atual=()=>{const t=turma();return t[quem%t.length]},seguinte=()=>{const t=turma();return t[(quem+1)%t.length]};
-const refazTodos=()=>Promise.all(rostos.map(x=>x.refaz())).then(()=>{carrega(seguinte().id)}),outra=()=>{quem=(quem+1)%turma().length;return refazTodos()};
+const refazTodos=()=>Promise.all(rostos.map(x=>x.refaz())).then(async()=>{$('#carrega').hidden=true;const f=await carrega(atual().id);if(!f){$('#carrega').hidden=false;$('#carrega').textContent='A internet caiu. Tentando de novo…';setTimeout(refazTodos,4000);return}await f.meioPronto;const g=await carrega(seguinte().id);if(g)await g.meioPronto}),outra=async()=>{const p=seguinte().id;const f=await Promise.race([carrega(p),espera(300)]);if(!f)return;quem=(quem+1)%turma().length;await Promise.all(rostos.map(x=>x.refaz()));refazTodos()};
 const BX=114,BY=279,FORMAS='_MAEIOULSXVK';
 function Rosto(el){const c=document.createElement('canvas');c.width=540;c.height=645;c.className='crianca';c.setAttribute('role','img');c.setAttribute('aria-label','Criança mostrando a boca');el.replaceChildren(c);
  const x=c.getContext('2d');let f=null,est='_',alvo='_',boca='_',olho='base',fila=[],rod=0,pedido=0;
@@ -186,5 +188,6 @@ $('#arq').onchange=async v=>{const f=v.target.files[0];v.target.value='';if(!f)r
  const jc=j.cfg||{};if(typeof jc.nome==='string')cfg.nome=jc.nome.slice(0,20);for(const k of['calmo','mesma'])if(typeof jc[k]==='boolean')cfg[k]=jc[k];if(['todas','menina','menino'].includes(jc.crianca))cfg.crianca=jc.crianca;grava('cfg',cfg);quem=0;cal();refazTodos();
  await pais();diz2(n+' gravação(ões) trazida(s). Os ajustes e as palavras marcadas também voltaram.'+(fica?' '+fica+' já existia(m) aqui e não foram mexidas.':''))}catch(e){diz2('Não consegui trazer tudo desta cópia.')}};
 $('#nome').oninput=e=>{cfg.nome=e.target.value.trim();grava('cfg',cfg)};function cal(){document.body.classList.toggle('calmo',cfg.calmo)}$('#calmo').onchange=e=>{cfg.calmo=e.target.checked;grava('cfg',cfg);cal()};cal();
+if('serviceWorker'in navigator&&isSecureContext&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#jogo').classList.contains('on'))sair()});
 </script></body></html>
