@@ -69,7 +69,7 @@ input[type=text]{font:inherit;padding:10px;border:1px solid #8aa591;border-radiu
 <section class="tela" id="fim"><div class="rosto"></div><h1>Acabou! Muito bem!</h1><p id="fimtxt"></p><button class="grande" data-sair>Tchau!</button></section>
 
 <section class="tela" id="pais"><div><button class="fechar" data-sair>Voltar</button>
-<h2>Como usar</h2><p id="versao">Versão 3, 28/12/2026, com o som do iPhone corrigido.</p><p>Fique junto com ela. São 2 minutos por vez. A criança do desenho mostra a boca, fala, espera e comemora qualquer som. Ninguém diz que ela errou.</p>
+<h2>Como usar</h2><p id="versao">Versão 4, 28/12/2026, com o som do iPhone corrigido.</p><p>Fique junto com ela. São 2 minutos por vez. A criança do desenho mostra a boca, fala, espera e comemora qualquer som. Ninguém diz que ela errou.</p>
 <p>Depois, repita com o objeto de verdade: mostre a bola, diga "bola" e espere uns 5 segundos olhando para ela.</p>
 <p>O aplicativo ajuda a treinar, mas não substitui a fonoaudióloga. Mostre a ela as palavras e o registro abaixo.</p>
 <h2>Ajustes</h2><div class="opc"><label>Nome dela <input type="text" id="nome" maxlength="20"></label></div>
@@ -124,10 +124,10 @@ function tocaEm(el,src,ritmo=1,ao){return new Promise(r=>{let f=0,foi=0;const fi
  el.onplaying=()=>{foi=1};el.onended=()=>fim(true);el.onpause=()=>{if(foi&&el.paused&&el.currentTime>0)fim(true)};el.onerror=()=>fim(false);
  const t1=setTimeout(()=>{if(!foi||el.currentTime===0){fim(false);el.pause()}},1500),t2=setTimeout(()=>fim(true),12000);ao&&ao(el);el.play().catch(()=>fim(false))})}
 // Segundo caminho: toca pelo mesmo canal do microfone, que já foi liberado.
-const GUARDA={};async function tocaCanal(p,src,ao){if(!ctx)return false;try{if(ctx.state!=='running')await Promise.race([ctx.resume(),espera(400)]);if(ctx.state!=='running')return false;
- if(!GUARDA[p]){const b=atob(src.split(',')[1]),x=new Uint8Array(b.length);for(let i=0;i<b.length;i++)x[i]=b.charCodeAt(i);GUARDA[p]=await ctx.decodeAudioData(x.buffer)}
+const GUARDA={};let canal=0;async function tocaCanal(p,src,ao){if(!ctx)return false;const n=canal;try{if(ctx.state!=='running')await Promise.race([ctx.resume(),espera(400)]);if(ctx.state!=='running')return false;
+ if(!GUARDA[p]){const b=atob(src.split(',')[1]),x=new Uint8Array(b.length);for(let i=0;i<b.length;i++)x[i]=b.charCodeAt(i);GUARDA[p]=await ctx.decodeAudioData(x.buffer)}if(n!==canal)return true; // outra fala começou
  return await new Promise(r=>{const o=ctx.createBufferSource(),t0=ctx.currentTime;o.buffer=GUARDA[p];o.connect(ctx.destination);let f=0;const fim=()=>{if(!f){f=1;clearTimeout(t);if(tocando===k)tocando=null;r(true)}},k={pause(){try{o.stop()}catch(e){}fim()}},t=setTimeout(fim,GUARDA[p].duration*1000+600);o.onended=fim;tocando=k;ao(()=>ctx.currentTime-t0);o.start()})}catch(e){return false}}
-function cala(){try{speechSynthesis.cancel()}catch(e){}if(tocando){const t=tocando;tocando=null;t.pause();t.para&&t.para(true)}rostos.forEach(x=>x.forma('_'))}
+function cala(){canal++;try{speechSynthesis.cancel()}catch(e){}if(tocando){const t=tocando;tocando=null;t.pause();t.para&&t.para(true)}rostos.forEach(x=>x.forma('_'))}
 function fechaMic(){if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
 function sair(){vez++;cala();fechaMic();paraGrav();ir('inicio')}
 function sintese(t){return new Promise(r=>{if(!('speechSynthesis'in window))return espera(900).then(r);const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.75;u.pitch=1.15;const v=speechSynthesis.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang));if(v)u.voice=v;let f=0;const fim=()=>{if(!f){f=1;r()}};u.onend=u.onerror=fim;setTimeout(fim,2500+t.length*140);speechSynthesis.speak(u)})}
@@ -139,7 +139,7 @@ async function voz(t,ros,ritmo=1){const g=VZ[t],m=vez;let pa=()=>{};const mexe=t
 async function marcasDe(p,blob){const g=VZ[p];if(!g||!ctx)return[];try{const b=await ctx.decodeAudioData(await blob.arrayBuffer()),x=b.getChannelData(0),n=Math.round(b.sampleRate/50),e=[];for(let i=0;i+n<x.length;i+=n){let s=0;for(let j=i;j<i+n;j++)s+=x[j]*x[j];e.push(Math.sqrt(s/n))}const lim=Math.max(...e)*.15,a=e.findIndex(v=>v>lim)/50,z=(e.length-[...e].reverse().findIndex(v=>v>lim))/50,m=g.b,i0=m[0][0],i1=m[m.length-1][0];return m.map(([t,f])=>[a+(t-i0)/(i1-i0)*(z-a),f])}catch(e){return[]}}
 async function midia(el,blob,ao){const u=URL.createObjectURL(blob);try{return await tocaEm(el,u,1,ao)}finally{URL.revokeObjectURL(u)}}
 async function diz(p,jogo,ritmo){const g=await pega(p);
- if(g&&g.type.startsWith('video')&&jogo){$('#amigo').style.display='none';$('#vid').style.display='block';await midia($('#vid'),g);return}
+ if(g&&g.type.startsWith('video')&&jogo){$('#amigo').style.display='none';$('#vid').style.display='block';if(await midia($('#vid'),g))return}
  $('#vid').style.display='none';$('#amigo').style.display='';
  const ros=rostoDe('amigo');if(!g)return voz(p,ros,ritmo);
  const ma=await marcasDe(p,g);let pa=()=>{};const ok=await midia(SOM,g,a=>{pa=segue(ros,ma,()=>a.currentTime)});pa();if(!ok)return voz(p,ros,ritmo)}
