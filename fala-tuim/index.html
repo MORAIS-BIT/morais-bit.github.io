@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Fala, Tuim!</title><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png"><meta name="apple-mobile-web-app-title" content="Fala, Tuim">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:#23402b;background:linear-gradient(#cfeaf5,#e6f5e4) fixed;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid #1d5fa8;outline-offset:3px}
+.tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px 20px}
+.tela.on{display:flex}
+#inicio{justify-content:center;gap:22px;text-align:center}
+h1{margin:0;font-size:clamp(34px,8vw,60px)}
+.grande{background:#1f7a43;color:#fff;font-weight:700;font-size:clamp(24px,5vw,34px);padding:20px 40px;border-radius:24px;min-width:min(330px,86vw)}
+.grande.b{background:#ffd35a;color:#3d2c00}
+.leve{background:none;text-decoration:underline;padding:12px;font-size:16px}
+.fechar{align-self:flex-start;background:#fff;border-radius:16px;padding:12px 18px;font-weight:700;font-size:17px}
+#palco{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:4vw}
+@media(orientation:portrait){#palco{flex-direction:column;gap:2vh}}
+#fig{font-size:min(20vw,26vh);line-height:1.1;background:#fff;border-radius:36px;width:min(28vw,36vh);height:min(28vw,36vh);display:flex;align-items:center;justify-content:center}
+.crianca{display:block;width:min(46vw,54vh);height:auto}
+#inicio .crianca,#fim .crianca{width:min(46vw,26vh)}
+#quero .rosto .crianca{width:min(38vw,21vh)}
+@media(orientation:portrait){#palco .crianca{width:min(78vw,40vh)}#palco #fig{width:min(34vw,16vh);height:min(34vw,16vh);font-size:min(24vw,11vh);border-radius:24px}}
+#vid{display:none;width:min(56vw,40vh);height:min(56vw,40vh);object-fit:cover;border-radius:36px;background:#000}
+#txt{font-size:clamp(34px,8vw,64px);font-weight:700;min-height:1.2em;text-align:center}
+#ouve{height:46px;display:flex;align-items:center;gap:10px;font-size:20px;visibility:hidden}
+#ouve.on{visibility:visible}
+#bola{width:26px;height:26px;border-radius:50%;background:#1f7a43}
+body:not(.calmo) .pula{animation:pula .5s ease-in-out 3}
+@keyframes pula{50%{transform:translateY(-22px)}}
+#rodape{display:flex;gap:12px}
+#rodape button{background:#fff;border-radius:18px;padding:14px 20px;font-size:18px;font-weight:700}
+#quero .grade{flex:1;width:100%;max-width:900px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;overflow:auto;padding-top:14px}
+.cart{background:#fff;border-radius:24px;font-size:22px;font-weight:700;padding:12px;min-height:130px}
+.cart span{display:block;font-size:58px;line-height:1.2}
+.cart.ativo{background:#ffd35a}
+#pais{background:#fbfcf8;overflow:auto;align-items:stretch;display:none}
+#pais.on{display:block}
+#pais>div{max-width:760px;margin:0 auto}
+#pais h2{margin:28px 0 8px;font-size:22px}#pais p{line-height:1.5;margin:6px 0;max-width:65ch}
+.lin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #d6e2d8}
+.lin b{flex:1;min-width:130px;font-size:18px}
+.lin button,.opc button{background:#e3efe5;border-radius:12px;padding:10px 14px;font-size:15px}
+.lin button.grav{background:#b3261e;color:#fff}
+.lin input[type=checkbox]{width:24px;height:24px}
+input[type=text]{font:inherit;padding:10px;border:1px solid #8aa591;border-radius:10px;width:100%;max-width:300px}
+.opc{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:8px 0}.opc label{display:flex;gap:8px;align-items:center}
+#avisoc:not(:empty){background:#e3efe5;padding:12px;border-radius:12px;margin-top:10px}
+#aviso{background:#fff3c9;padding:12px;border-radius:12px;display:none;margin-top:10px}
+#fim{justify-content:center;gap:16px;text-align:center;font-size:21px}
+#inicio,#fim{overflow-y:auto;justify-content:safe center}#inicio>*,#fim>*{flex:none}
+@media(orientation:landscape) and (max-height:480px){.tela{padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}#inicio,#fim{gap:8px}#inicio .crianca,#fim .crianca{width:auto;height:24vh}#inicio h1,#fim h1{font-size:30px}#inicio .grande,#fim .grande{font-size:22px;padding:10px 32px}
+.fechar{position:absolute;left:max(12px,env(safe-area-inset-left));top:8px;z-index:2}#pais .fechar{position:static}#palco .crianca{width:auto;height:50vh}#fig{width:44vh;height:44vh;font-size:32vh}#vid{width:50vh;height:50vh}#txt{font-size:32px}#ouve{height:32px}#rodape button{padding:10px 18px}#quero .rosto .crianca{width:auto;height:20vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section class="tela on" id="inicio"><div class="rosto"></div><h1>Fala, Tuim!</h1>
+<button class="grande" id="bt-brincar">Brincar</button><button class="grande b" id="bt-quero">Eu quero…</button>
+<button class="leve" id="bt-pais">Área do papai (segure 2 segundos)</button></section>
+
+<section class="tela" id="jogo"><button class="fechar" data-sair>Sair</button>
+<div id="palco"><div class="rosto" id="amigo"></div><div id="fig"></div><video id="vid" playsinline></video></div>
+<div id="txt" aria-live="polite"></div><div id="ouve"><div id="bola"></div><span>Sua vez</span></div>
+<div id="rodape"><button id="ouvir">Ouvir de novo</button><button id="falou">Ela tentou!</button><button id="prox">Próxima</button></div></section>
+
+<section class="tela" id="quero"><button class="fechar" data-sair>Voltar</button><div class="rosto" id="pede"></div><div class="grade"></div></section>
+
+<section class="tela" id="fim"><div class="rosto"></div><h1>Acabou! Muito bem!</h1><p id="fimtxt"></p><button class="grande" data-sair>Tchau!</button></section>
+
+<section class="tela" id="pais"><div><button class="fechar" data-sair>Voltar</button>
+<h2>Como usar</h2><p>Fique junto com ela. São 2 minutos por vez. A criança do desenho mostra a boca, fala, espera e comemora qualquer som. Ninguém diz que ela errou.</p>
+<p>Depois, repita com o objeto de verdade: mostre a bola, diga "bola" e espere uns 5 segundos olhando para ela.</p>
+<p>O aplicativo ajuda a treinar, mas não substitui a fonoaudióloga. Mostre a ela as palavras e o registro abaixo.</p>
+<h2>Ajustes</h2><div class="opc"><label>Nome dela <input type="text" id="nome" maxlength="20"></label></div>
+<div class="opc"><span>Quem aparece:</span><label><input type="radio" name="cri" value="todas"> Meninas e meninos</label><label><input type="radio" name="cri" value="menina"> Só meninas</label><label><input type="radio" name="cri" value="menino"> Só meninos</label></div>
+<div class="opc"><label><input type="checkbox" id="mesma"> Mostrar sempre a mesma criança, se a troca atrapalhar</label></div>
+<div class="opc"><label><input type="checkbox" id="calmo"> Modo calmo (sem pulos e sem som de festa)</label></div>
+<h2>Palavras e a sua voz</h2><p>Marque as palavras que vão aparecer. Comece com 4 ou 5. Grave a sua voz ou um vídeo do seu rosto dizendo cada uma, devagar. O melhor é o vídeo de uma criança que ela conhece, com a boca bem de perto: ele entra no lugar do desenho.</p><div id="aviso"></div><div id="lista"></div>
+<h2>O que ela tentou</h2><div id="reg"></div><p>Tudo fica guardado só neste aparelho. Nada é enviado pela internet.</p>
+<h2>Cópia de segurança</h2><p>Se o navegador for limpo, as gravações somem. Baixe uma cópia e guarde em lugar seguro. O arquivo fica só neste aparelho e contém as vozes, os vídeos, os ajustes e o registro: não mande para outras pessoas.</p><div class="opc"><button id="bkp">Baixar cópia</button><button id="rst">Abrir uma cópia deste aparelho</button><input type="file" id="arq" accept=".json" hidden></div><div id="avisoc" role="status"></div></div></section>
+<script src="voz.js"></script><script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=[['bola','⚽'],['mamãe','👩'],['papai','👨'],['água','💧'],['pão','🍞'],['au-au','🐶'],['miau','🐱'],['muu','🐮'],['piu-piu','🐥'],['banana','🍌'],['maçã','🍎'],['leite','🥛'],['carro','🚗'],['sapato','👟'],['bebê','👶'],['peixe','🐟'],['flor','🌸'],['tchau','👋']];
+const Q=[['água','💧','Quero água'],['comer','🍽️','Quero comer'],['mais','➕','Quero mais'],['ajuda','🤝','Me ajuda'],['banheiro','🚽','Quero ir ao banheiro'],['dói','🤕','Está doendo'],['acabou','✋','Acabou'],['brincar','🧸','Quero brincar'],['colo','🤗','Quero colo'],['dormir','😴','Quero dormir'],['sim','👍','Sim'],['não','👎','Não']];
+let mem={};const ler=(k,d)=>{try{const v=localStorage.getItem('tuim_'+k);return v?JSON.parse(v):d}catch(e){return mem[k]??d}},grava=(k,v)=>{mem[k]=v;try{localStorage.setItem('tuim_'+k,JSON.stringify(v))}catch(e){}};
+let ativas=ler('ativas',['bola','papai','água','au-au','bebê']),cfg={nome:'',calmo:false,crianca:'todas',...ler('cfg',{})};
+// As crianças em 3D. Cada arquivo crianca-<nome>.js traz o rosto, os olhos e a boca de cada som, com os quadros do meio.
+const CRIANCAS=[{id:'maria',m:0},{id:'davi',m:1},{id:'nina',m:0},{id:'leo',m:1}];
+const turma=()=>CRIANCAS.filter(c=>cfg.crianca==='todas'||(cfg.crianca==='menino')===!!c.m);
+const FOTOS={};function carrega(id){return FOTOS[id]||(FOTOS[id]=new Promise(ok=>{const s=document.createElement('script');s.src='crianca-'+id+'.js';s.onerror=()=>{delete FOTOS[id];ok(null)};
+ s.onload=()=>{const q=(window.K3||{})[id]||{},f={};let n=Object.keys(q).length;if(!n)return ok(null);for(const k in q){const i=new Image();i.onload=i.onerror=()=>{if(!--n)ok(f)};i.src=q[k];f[k]=i}delete window.K3[id]};document.head.append(s)}))}
+let quem=0;const atual=()=>{const t=turma();return t[quem%t.length]},seguinte=()=>{const t=turma();return t[(quem+1)%t.length]};
+const refazTodos=()=>Promise.all(rostos.map(x=>x.refaz())).then(()=>{carrega(seguinte().id)}),outra=()=>{quem=(quem+1)%turma().length;return refazTodos()};
+const BX=114,BY=279,FORMAS='_MAEIOULSXVK';
+function Rosto(el){const c=document.createElement('canvas');c.width=540;c.height=645;c.className='crianca';c.setAttribute('role','img');c.setAttribute('aria-label','Criança mostrando a boca');el.replaceChildren(c);
+ const x=c.getContext('2d');let f=null,est='_',alvo='_',boca='_',olho='base',fila=[],rod=0,pedido=0;
+ const desenha=()=>{if(!f)return;x.clearRect(0,0,540,645);x.drawImage(f[olho],0,0);const b=f[boca],k=olho==='base'?0:52;x.clearRect(BX,BY+k,b.width,b.height-k);x.drawImage(b,0,k,b.width,b.height-k,BX,BY+k,b.width,b.height-k)}; // ao piscar, o recorte da boca não cobre o olho
+ // A boca passa pelos quadros do meio, sem borrar e sem pular.
+ const passo=()=>{rod=0;if(est!==alvo&&!fila.length){const a=est,b=alvo,ida=a<b;fila=(ida?[a+b+0,a+b+1,a+b+2]:[b+a+2,b+a+1,b+a+0]).filter(k=>f&&f[k]).concat(b);est=b}
+  if(fila.length){boca=fila.shift();desenha()}if(fila.length||est!==alvo)rod=setTimeout(passo,18)};
+ const pisca=async()=>{for(;;){await espera(2600+Math.random()*2600);if(!f||document.hidden||!c.offsetParent)continue;for(const[o,t]of[['meio',45],['pisca',90],['meio',45],['base',0]]){olho=o;desenha();await espera(t)}}};
+ const refaz=async()=>{const n=++pedido,g=await carrega(atual().id);if(g&&n===pedido){f=g;desenha()}};
+ pisca();return{forma(k){k=FORMAS.includes(k)?k:'_';if(k!==alvo){alvo=k;if(!rod)passo()}},refaz,el}}
+// Segue a marcação: tempo() devolve em que ponto da fala está; a boca chega um pouco antes do som.
+function segue(r,marcas,tempo){let on=true;const p=()=>{if(!on)return;const t=tempo()+.05;let f='_';for(const[a,b]of marcas)if(t>=a)f=b;r.forma(f);setTimeout(p,15)};p();return()=>{on=false;r.forma('_')}}
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const rostos=$$('.rosto').map(Rosto),rostoDe=id=>rostos.find(x=>x.el.id===id);
+const VZ=window.VOZ||{};refazTodos();
+let bd;const abre=()=>bd||(bd=new Promise((ok,no)=>{const r=indexedDB.open('tuim',1);r.onupgradeneeded=()=>r.result.createObjectStore('g');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const op=async(m,f)=>{const d=await abre();return new Promise((ok,no)=>{const r=f(d.transaction('g',m).objectStore('g'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
+const pega=k=>op('readonly',s=>s.get(k)).catch(()=>null);
+let vez=0,mic=null,ctx=null,tocando=null;
+function ir(id){$$('.tela').forEach(t=>t.classList.toggle('on',t.id===id))}
+function cala(){try{speechSynthesis.cancel()}catch(e){}if(tocando){tocando.pause();tocando=null}rostos.forEach(x=>x.forma('_'))}
+function fechaMic(){if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
+function sair(){vez++;cala();fechaMic();paraGrav();ir('inicio')}
+function sintese(t){return new Promise(r=>{if(!('speechSynthesis'in window))return espera(900).then(r);const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.75;u.pitch=1.15;const v=speechSynthesis.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang));if(v)u.voice=v;let f=0;const fim=()=>{if(!f){f=1;r()}};u.onend=u.onerror=fim;setTimeout(fim,2500+t.length*140);speechSynthesis.speak(u)})}
+// Fala com a voz de criança do voz.js e mexe a boca junto. Sem o arquivo, usa a voz do aparelho.
+function voz(t,ros,ritmo=1){const g=VZ[t];const semArquivo=()=>{const t0=performance.now();const pa=g?segue(ros,g.b,()=>(performance.now()-t0)/1000*.8):()=>{};return sintese(t).then(pa)};
+ if(!g)return semArquivo();return new Promise(r=>{const a=new Audio(g.s);a.playbackRate=ritmo;a.preservesPitch=true;const pa=segue(ros,g.b,()=>a.currentTime);let f=0;const fim=()=>{if(!f){f=1;pa();r()}},ruim=()=>{if(!f){f=1;pa();tocando=null;semArquivo().then(r)}};a.onended=a.onpause=fim;a.onerror=ruim;tocando=a;setTimeout(fim,9000);a.play().catch(ruim)})}
+// Gravação da família: acha onde a voz começa e termina e ajusta a marcação da boca a esse trecho.
+async function marcasDe(p,blob){const g=VZ[p];if(!g||!ctx)return[];try{const b=await ctx.decodeAudioData(await blob.arrayBuffer()),x=b.getChannelData(0),n=Math.round(b.sampleRate/50),e=[];for(let i=0;i+n<x.length;i+=n){let s=0;for(let j=i;j<i+n;j++)s+=x[j]*x[j];e.push(Math.sqrt(s/n))}const lim=Math.max(...e)*.15,a=e.findIndex(v=>v>lim)/50,z=(e.length-[...e].reverse().findIndex(v=>v>lim))/50,m=g.b,i0=m[0][0],i1=m[m.length-1][0];return m.map(([t,f])=>[a+(t-i0)/(i1-i0)*(z-a),f])}catch(e){return[]}}
+function midia(el,blob){return new Promise(r=>{const u=URL.createObjectURL(blob);let f=0;const fim=()=>{if(!f){f=1;URL.revokeObjectURL(u);r()}};el.src=u;el.onended=el.onerror=el.onpause=fim;tocando=el;setTimeout(fim,12000);el.play().catch(fim)})}
+async function diz(p,jogo,ritmo){const g=await pega(p);
+ if(g&&g.type.startsWith('video')&&jogo){$('#amigo').style.display='none';$('#vid').style.display='block';await midia($('#vid'),g);return}
+ $('#vid').style.display='none';$('#amigo').style.display='';
+ const ros=rostoDe('amigo');if(!g)return voz(p,ros,ritmo);
+ const el=g.type.startsWith('video')?document.createElement('video'):new Audio(),pa=segue(ros,await marcasDe(p,g),()=>el.currentTime);await midia(el,g);pa()}
+async function abreMic(){if(mic)return true;try{const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});mic=m;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();return true}catch(e){return false}}
+let tentou=null;
+// Mede o ruído da sala ANTES da palavra, para a resposta imediata dela não ser confundida com ruído. Usa a parte mais quieta do trecho. Não grava nada.
+let sala=0;
+const ouvido=()=>{if(!mic||!ctx)return null;const src=ctx.createMediaStreamSource(mic),an=ctx.createAnalyser(),b=new Float32Array(1024);an.fftSize=1024;src.connect(an);return{nivel(){an.getFloatTimeDomainData(b);let s=0;for(const x of b)s+=x*x;return Math.sqrt(s/b.length)},fecha(){src.disconnect()}}};
+async function medeSala(minha){const o=ouvido();if(!o)return;const v=[];await espera(60);for(let i=0;i<9&&minha===vez;i++){v.push(o.nivel());await espera(40)}o.fecha();if(v.length)sala=v.sort((a,b)=>a-b)[Math.floor(v.length*.3)]}
+// Escuta o volume e aceita qualquer som sustentado acima do ruído da sala. Não grava nada.
+function escuta(ms,minha){return new Promise(async r=>{let fim=false;const o=ouvido();const acaba=v=>{if(fim)return;fim=true;tentou=null;o&&o.fecha();$('#ouve').classList.remove('on');$('#bola').style.transform='';r(v)};tentou=()=>acaba(true);$('#ouve').classList.add('on');
+ const t0=performance.now(),lim=Math.max(.018,Math.min(sala,.06)*2.6);let alto=0,ant=t0;
+ const passo=()=>{if(fim)return;if(minha!==vez)return acaba(false);const t=performance.now(),dt=t-ant;ant=t;
+  if(o){const v=o.nivel();$('#bola').style.transform='scale('+Math.min(2,1+v*12)+')';
+   alto=v>lim?alto+dt:Math.max(0,alto-dt/2);if(alto>170)return acaba(true)}
+  if(t-t0>ms)return acaba(false);setTimeout(passo,40)};passo()})}
+function festa(){const f=$('#fig');f.classList.remove('pula');void f.offsetWidth;f.classList.add('pula');$('#amigo').classList.remove('pula');void $('#amigo').offsetWidth;$('#amigo').classList.add('pula');
+ if(cfg.calmo||!ctx)return;[523,659,784].forEach((h,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.13;o.frequency.value=h;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.4)})}
+const hoje=()=>new Date().toLocaleDateString('pt-BR');
+function marca(p){const r=ler('reg',{});const d=r[hoje()]=r[hoje()]||{};d[p]=(d[p]||0)+1;grava('reg',r)}
+let pula=null,feitas=[];
+async function brincar(){const m=++vez;feitas=[];ir('jogo');if(!ctx)try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}await abreMic();if(m!==vez){fechaMic();return}
+ const l=P.filter(p=>ativas.includes(p[0]));const fim=Date.now()+120000;let i=0;
+ while(m===vez&&Date.now()<fim){const[p,e]=l[i++%l.length];await rodada(p,e,m);if(m===vez&&!cfg.mesma)await outra()}
+ if(m!==vez)return;fechaMic();cala();const u=[...new Set(feitas)];
+ $('#fimtxt').textContent=u.length?'Hoje teve tentativa em: '+u.join(', ')+'. Agora brinque com o objeto de verdade.':'Ficar junto e escutar também vale. Agora brinque com o objeto de verdade.';ir('fim')}
+async function rodada(p,e,m){let saiu=false;pula=()=>{saiu=true;cala();tentou&&tentou()};$('#fig').textContent=e;$('#txt').textContent=p;
+ for(let v=0;v<3&&!saiu&&m===vez;v++){repete=false;await medeSala(m);if(saiu||m!==vez)return;await diz(p,true,v?.75:1);if(saiu||m!==vez)return;await espera(250);const s=await escuta(6000,m);if(saiu||m!==vez)return;if(repete){v--;continue}
+  if(s){marca(p);feitas.push(p);festa();$('#txt').textContent=p+'!'+(cfg.nome?' Isso, '+cfg.nome+'!':'');$('#vid').style.display='none';$('#amigo').style.display='';await voz('isso',rostoDe('amigo'));if(m===vez)await voz(p,rostoDe('amigo'));await espera(700);return}}
+ await espera(400)}
+let repete=false;
+$('#ouvir').onclick=()=>{if(tentou){repete=true;tentou()}};$('#falou').onclick=()=>tentou&&tentou();$('#prox').onclick=()=>pula&&pula();
+$('#bt-brincar').onclick=brincar;$('#bt-quero').onclick=()=>ir('quero');$$('[data-sair]').forEach(b=>b.onclick=sair);
+Q.forEach(([p,e,f])=>{const b=document.createElement('button');b.className='cart';const s=document.createElement('span');s.textContent=e;b.append(s,p);b.onclick=async()=>{cala();$$('.cart').forEach(c=>c.classList.remove('ativo'));b.classList.add('ativo');await voz(f,rostoDe('pede'));b.classList.remove('ativo')};$('.grade').append(b)});
+let seg;const bp=$('#bt-pais');const comeca=()=>{clearTimeout(seg);seg=setTimeout(()=>{pais();ir('pais')},2000)},solta=()=>clearTimeout(seg);
+bp.onpointerdown=comeca;bp.onpointerup=bp.onpointerleave=bp.onpointercancel=solta;bp.oncontextmenu=e=>e.preventDefault();bp.onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' '))comeca()};bp.onkeyup=solta;
+let rec=null;function paraGrav(){if(rec&&rec.state!=='inactive')rec.stop()}
+const avisa=t=>{const a=$('#aviso');a.textContent=t;a.style.display=t?'block':'none'};
+async function gravar(p,video,bt){if(rec){paraGrav();return}avisa('');let s;try{s=await navigator.mediaDevices.getUserMedia(video?{audio:true,video:{facingMode:'user',width:480,height:480}}:{audio:true})}catch(e){avisa('Não consegui usar '+(video?'a câmera':'o microfone')+'. Permita o uso no navegador e tente de novo.');return}
+ const pc=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>e.data.size&&pc.push(e.data);bt.textContent='Parar';bt.classList.add('grav');const lim=setTimeout(paraGrav,6000);
+ rec.onstop=async()=>{clearTimeout(lim);s.getTracks().forEach(t=>t.stop());const tipo=rec.mimeType||(video?'video/webm':'audio/webm');rec=null;try{await op('readwrite',o=>o.put(new Blob(pc,{type:tipo}),p));navigator.storage?.persist?.().catch(()=>{})}catch(e){avisa('Não consegui guardar a gravação neste aparelho.')}pais()};rec.start()}
+async function pais(){$('#nome').value=cfg.nome;$('#calmo').checked=cfg.calmo;$$('[name=cri]').forEach(c=>{c.checked=c.value===cfg.crianca;c.onchange=()=>{cfg.crianca=c.value;quem=0;grava('cfg',cfg);refazTodos()}});$('#mesma').checked=!!cfg.mesma;$('#mesma').onchange=e=>{cfg.mesma=e.target.checked;grava('cfg',cfg)};const L=$('#lista'),n=[];
+ for(const[p,e]of P){const g=await pega(p);const d=document.createElement('div');d.className='lin';const c=document.createElement('input');c.type='checkbox';c.checked=ativas.includes(p);c.setAttribute('aria-label','Usar '+p);
+  c.onchange=()=>{const x=c.checked?[...ativas,p]:ativas.filter(a=>a!==p);if(!x.length){c.checked=true;avisa('Deixe pelo menos uma palavra marcada.');return}ativas=x;grava('ativas',x)};
+  const b=document.createElement('b');b.textContent=e+' '+p;d.append(c,b);const mk=(t,f)=>{const k=document.createElement('button');k.textContent=t;k.onclick=()=>f(k);d.append(k)};
+  mk('Gravar voz',k=>gravar(p,false,k));mk('Gravar vídeo',k=>gravar(p,true,k));if(g){mk('Ouvir',()=>{cala();midia(new Audio(),g)});mk('Tirar',async()=>{if(!confirm('Apagar a gravação de "'+p+'"? Não dá para desfazer.'))return;await op('readwrite',o=>o.delete(p));pais()})}n.push(d)}
+ L.replaceChildren(...n);const r=ler('reg',{}),R=Object.keys(r).slice(-14).reverse().map(k=>{const x=document.createElement('p');x.textContent=k+': '+Object.entries(r[k]).map(([a,b])=>a+' ('+b+')').join(', ');return x});
+ if(!R.length){const x=document.createElement('p');x.textContent='Ainda não há registro. Ele aparece depois da primeira brincadeira.';R.push(x)}$('#reg').replaceChildren(...R)}
+// Cópia das gravações: um arquivo baixado no próprio aparelho. Nenhum envio.
+const diz2=t=>{$('#avisoc').textContent=t},lePalavras=async()=>{const o={};for(const[p]of P){const g=await op('readonly',s=>s.get(p));if(g)o[p]=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(g)})}return o};
+$('#bkp').onclick=async()=>{try{const g=await lePalavras(),u=URL.createObjectURL(new Blob([JSON.stringify({falaTuim:1,gravacoes:g,ativas,cfg,reg:ler('reg',{})})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='Fala Tuim - copia '+hoje().replace(/\//g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);diz2('Cópia pronta na pasta de downloads, com '+Object.keys(g).length+' gravação(ões).')}catch(e){diz2('Não consegui fazer a cópia agora.')}};
+const deData=u=>{const m=/^data:((?:audio|video)\/[^,]*);base64,([A-Za-z0-9+/=]+)$/.exec(u);if(!m)return null;const b=atob(m[2]),x=new Uint8Array(b.length);for(let i=0;i<b.length;i++)x[i]=b.charCodeAt(i);return new Blob([x],{type:m[1]})};
+$('#rst').onclick=()=>$('#arq').click();
+$('#arq').onchange=async v=>{const f=v.target.files[0];v.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());if(!j||j.falaTuim!==1||typeof j.gravacoes!=='object')throw 0}catch(e){diz2('Esse arquivo não é uma cópia do Fala, Tuim.');return}
+ try{let n=0,fica=0;for(const[p]of P){const b=typeof j.gravacoes[p]==='string'?deData(j.gravacoes[p]):null;if(!b)continue;if(await op('readonly',s=>s.get(p))){fica++;continue}await op('readwrite',s=>s.put(b,p));n++}
+ const r=ler('reg',{});for(const d in j.reg||{})if(!r[d]&&/^\d\d\/\d\d\/\d{4}$/.test(d))r[d]=j.reg[d];grava('reg',r);
+ // Ajustes e palavras marcadas também voltam, só os valores conhecidos.
+ const at=Array.isArray(j.ativas)?j.ativas.filter(p=>P.some(x=>x[0]===p)):[];if(at.length){ativas=at;grava('ativas',at)}
+ const jc=j.cfg||{};if(typeof jc.nome==='string')cfg.nome=jc.nome.slice(0,20);for(const k of['calmo','mesma'])if(typeof jc[k]==='boolean')cfg[k]=jc[k];if(['todas','menina','menino'].includes(jc.crianca))cfg.crianca=jc.crianca;grava('cfg',cfg);quem=0;cal();refazTodos();
+ await pais();diz2(n+' gravação(ões) trazida(s). Os ajustes e as palavras marcadas também voltaram.'+(fica?' '+fica+' já existia(m) aqui e não foram mexidas.':''))}catch(e){diz2('Não consegui trazer tudo desta cópia.')}};
+$('#nome').oninput=e=>{cfg.nome=e.target.value.trim();grava('cfg',cfg)};function cal(){document.body.classList.toggle('calmo',cfg.calmo)}$('#calmo').onchange=e=>{cfg.calmo=e.target.checked;grava('cfg',cfg);cal()};cal();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#jogo').classList.contains('on'))sair()});
+</script></body></html>
