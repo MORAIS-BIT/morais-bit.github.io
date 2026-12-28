@@ -22,6 +22,7 @@ h1{margin:0;font-size:clamp(34px,8vw,60px)}
 #inicio .crianca,#fim .crianca{width:min(46vw,26vh)}
 #quero .rosto .crianca{width:min(38vw,21vh)}
 @media(orientation:portrait){#palco .crianca{width:min(78vw,40vh)}#palco #fig{width:min(34vw,16vh);height:min(34vw,16vh);font-size:min(24vw,11vh);border-radius:24px}}
+.foto{border-radius:28px}
 #vid{display:none;width:min(56vw,40vh);height:min(56vw,40vh);object-fit:cover;border-radius:36px;background:#000}
 #txt{font-size:clamp(34px,8vw,64px);font-weight:700;min-height:1.2em;text-align:center}
 #ouve{height:46px;display:flex;align-items:center;gap:10px;font-size:20px;visibility:hidden}
@@ -69,11 +70,11 @@ input[type=text]{font:inherit;padding:10px;border:1px solid #8aa591;border-radiu
 <section class="tela" id="fim"><div class="rosto"></div><h1>Acabou! Muito bem!</h1><p id="fimtxt"></p><button class="grande" data-sair>Tchau!</button></section>
 
 <section class="tela" id="pais"><div><button class="fechar" data-sair>Voltar</button>
-<h2>Como usar</h2><p id="versao">Versão 4, 28/12/2026, com o som do iPhone corrigido.</p><p>Fique junto com ela. São 2 minutos por vez. A criança do desenho mostra a boca, fala, espera e comemora qualquer som. Ninguém diz que ela errou.</p>
+<h2>Como usar</h2><p id="versao">Versão 5, 28/12/2026, com o som do iPhone corrigido.</p><p>Fique junto com ela. São 2 minutos por vez. A criança do desenho mostra a boca, fala, espera e comemora qualquer som. Ninguém diz que ela errou.</p>
 <p>Depois, repita com o objeto de verdade: mostre a bola, diga "bola" e espere uns 5 segundos olhando para ela.</p>
 <p>O aplicativo ajuda a treinar, mas não substitui a fonoaudióloga. Mostre a ela as palavras e o registro abaixo.</p>
 <h2>Ajustes</h2><div class="opc"><label>Nome dela <input type="text" id="nome" maxlength="20"></label></div>
-<div class="opc"><span>Quem aparece:</span><label><input type="radio" name="cri" value="todas"> Meninas e meninos</label><label><input type="radio" name="cri" value="menina"> Só meninas</label><label><input type="radio" name="cri" value="menino"> Só meninos</label></div>
+<div class="opc"><span>Quem aparece:</span><label><input type="radio" name="cri" value="todas"> Menina nova</label><label><input type="radio" name="cri" value="menino"> Meninos (desenho antigo)</label></div>
 <div class="opc"><label><input type="checkbox" id="mesma"> Mostrar sempre a mesma criança, se a troca atrapalhar</label></div>
 <div class="opc"><label><input type="checkbox" id="calmo"> Modo calmo (sem pulos e sem som de festa)</label></div>
 <h2>Palavras e a sua voz</h2><p>Marque as palavras que vão aparecer. Comece com 4 ou 5. Grave a sua voz ou um vídeo do seu rosto dizendo cada uma, devagar. O melhor é o vídeo de uma criança que ela conhece, com a boca bem de perto: ele entra no lugar do desenho.</p><div id="aviso"></div><div id="lista"></div>
@@ -87,23 +88,28 @@ const Q=[['água','💧','Quero água'],['comer','🍽️','Quero comer'],['mais
 let mem={};const ler=(k,d)=>{try{const v=localStorage.getItem('tuim_'+k);return v?JSON.parse(v):d}catch(e){return mem[k]??d}},grava=(k,v)=>{mem[k]=v;try{localStorage.setItem('tuim_'+k,JSON.stringify(v))}catch(e){}};
 let ativas=ler('ativas',['bola','papai','água','au-au','bebê']),cfg={nome:'',calmo:false,crianca:'todas',...ler('cfg',{})};
 // As crianças em 3D. Cada arquivo crianca-<nome>.js traz o rosto, os olhos e a boca de cada som, com os quadros do meio.
-const CRIANCAS=[{id:'maria',m:0},{id:'davi',m:1},{id:'nina',m:0},{id:'leo',m:1}];
-const turma=()=>CRIANCAS.filter(c=>cfg.crianca==='todas'||(cfg.crianca==='menino')===!!c.m);
+const CRIANCAS=[{id:'maria',m:0,filme:1},{id:'davi',m:1},{id:'nina',m:0},{id:'leo',m:1}];
+// Quem já tem a versão de filme aparece no lugar das antigas.
+if(cfg.crianca==='menina')cfg.crianca='todas';
+const turma=()=>{const l=CRIANCAS.filter(c=>cfg.crianca==='todas'||(cfg.crianca==='menino')===!!c.m),f=l.filter(c=>c.filme);return f.length?f:l};
 const FOTOS={};
 // Um arquivo de cada vez. A parte leve já deixa falar; os quadros do meio chegam depois e só deixam a boca mais macia.
 const pegaArq=(arq,ch,f)=>new Promise(ok=>{const s=document.createElement('script');s.src=arq;s.onerror=()=>ok(false);s.onload=()=>{const q=(window.K3||{})[ch]||{};let n=Object.keys(q).length;if(!n)return ok(false);for(const k in q){const i=new Image();i.onload=()=>{f[k]=i;if(!--n)ok(true)};i.onerror=()=>{if(!--n)ok(true)};i.src=q[k]}delete window.K3[ch]};document.head.append(s)});
-function carrega(id){return FOTOS[id]||(FOTOS[id]=(async()=>{const f={};if(!await pegaArq('crianca-'+id+'.js',id,f)||!f.base){delete FOTOS[id];return null}f.meioPronto=pegaArq('crianca-'+id+'-meio.js',id+'-m',f);return f})())}
+function carrega(id){return FOTOS[id]||(FOTOS[id]=(async()=>{const f={};if(!await pegaArq('crianca-'+id+'.js',id,f)||!f.base){delete FOTOS[id];return null}f.pos=(window.K3P||{})[id]||{w:540,h:645,x:114,y:279,corte:52};f.meioPronto=f.pos.filme?Promise.resolve(true):pegaArq('crianca-'+id+'-meio.js',id+'-m',f);return f})())}
 let quem=0;const atual=()=>{const t=turma();return t[quem%t.length]},seguinte=()=>{const t=turma();return t[(quem+1)%t.length]};
 const refazTodos=()=>Promise.all(rostos.map(x=>x.refaz())).then(async()=>{$('#carrega').hidden=true;const f=await carrega(atual().id);if(!f){$('#carrega').hidden=false;$('#carrega').textContent='A internet caiu. Tentando de novo…';setTimeout(refazTodos,4000);return}await f.meioPronto;const g=await carrega(seguinte().id);if(g)await g.meioPronto}),outra=async()=>{const p=seguinte().id;const f=await Promise.race([carrega(p),espera(300)]);if(!f)return;quem=(quem+1)%turma().length;await Promise.all(rostos.map(x=>x.refaz()));refazTodos()};
-const BX=114,BY=279,FORMAS='_MAEIOULSXVK';
+// Na versão de filme, a boca passa por outra boca de verdade no caminho, em vez de quadros misturados.
+const PASSA={'A_':'E','AM':'E','AI':'E','AS':'E','AX':'E','AU':'O','AV':'E','EU':'X','O_':'U','MO':'U','IO':'X','LU':'O','KU':'O'};
+const FORMAS='_MAEIOULSXVK';
 function Rosto(el){const c=document.createElement('canvas');c.width=540;c.height=645;c.className='crianca';c.setAttribute('role','img');c.setAttribute('aria-label','Criança mostrando a boca');el.replaceChildren(c);
  const x=c.getContext('2d');let f=null,est='_',alvo='_',boca='_',olho='base',fila=[],rod=0,pedido=0;
- const desenha=()=>{if(!f)return;x.clearRect(0,0,540,645);x.drawImage(f[olho],0,0);const b=f[boca],k=olho==='base'?0:52;x.clearRect(BX,BY+k,b.width,b.height-k);x.drawImage(b,0,k,b.width,b.height-k,BX,BY+k,b.width,b.height-k)}; // ao piscar, o recorte da boca não cobre o olho
+ const desenha=()=>{if(!f)return;const{w,h,x:BX,y:BY,corte}=f.pos;x.clearRect(0,0,w,h);x.drawImage(f[olho],0,0);const b=f[boca],k=olho==='base'?0:corte;x.clearRect(BX,BY+k,b.width,b.height-k);x.drawImage(b,0,k,b.width,b.height-k,BX,BY+k,b.width,b.height-k)}; // ao piscar, o recorte da boca não cobre o olho
  // A boca passa pelos quadros do meio, sem borrar e sem pular.
- const passo=()=>{rod=0;if(est!==alvo&&!fila.length){const a=est,b=alvo,ida=a<b;fila=(ida?[a+b+0,a+b+1,a+b+2]:[b+a+2,b+a+1,b+a+0]).filter(k=>f&&f[k]).concat(b);est=b}
+ const passo=()=>{rod=0;if(est!==alvo&&!fila.length&&f&&f.pos.filme){const a=est,b=alvo,m=PASSA[a<b?a+b:b+a];fila=m?[m,m,b]:[b];est=b}
+  else if(est!==alvo&&!fila.length){const a=est,b=alvo,ida=a<b;fila=(ida?[a+b+0,a+b+1,a+b+2]:[b+a+2,b+a+1,b+a+0]).filter(k=>f&&f[k]).concat(b);est=b}
   if(fila.length){boca=fila.shift();desenha()}if(fila.length||est!==alvo)rod=setTimeout(passo,18)};
  const pisca=async()=>{for(;;){await espera(2600+Math.random()*2600);if(!f||document.hidden||!c.offsetParent)continue;for(const[o,t]of[['meio',45],['pisca',90],['meio',45],['base',0]]){olho=o;desenha();await espera(t)}}};
- const refaz=async()=>{const n=++pedido,g=await carrega(atual().id);if(g&&n===pedido){f=g;desenha()}};
+ const refaz=async()=>{const n=++pedido,g=await carrega(atual().id);if(g&&n===pedido){f=g;if(c.width!==g.pos.w){c.width=g.pos.w;c.height=g.pos.h}c.classList.toggle('foto',!!g.pos.filme);desenha()}};
  pisca();return{forma(k){k=FORMAS.includes(k)?k:'_';if(k!==alvo){alvo=k;if(!rod)passo()}},refaz,el}}
 // Segue a marcação: tempo() devolve em que ponto da fala está; a boca chega um pouco antes do som.
 function segue(r,marcas,tempo){let on=true;const p=()=>{if(!on)return;const t=tempo()+.05;let f='_';for(const[a,b]of marcas)if(t>=a)f=b;r.forma(f);setTimeout(p,15)};p();return()=>{on=false;r.forma('_')}}

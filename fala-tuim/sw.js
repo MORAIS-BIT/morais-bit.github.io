@@ -1,5 +1,5 @@
 // Guarda o aplicativo no aparelho para abrir sem internet. A página busca versão nova quando há internet.
-const C='fala-tuim-3d-2',BASE=['./','voz.js','crianca-maria.js','icone.png'],RESTO=['crianca-davi.js','crianca-nina.js','crianca-leo.js','crianca-maria-meio.js','crianca-davi-meio.js','crianca-nina-meio.js','crianca-leo-meio.js'];
+const C='fala-tuim-3d-3',BASE=['./','voz.js','crianca-maria.js','icone.png'],RESTO=['crianca-davi.js','crianca-nina.js','crianca-leo.js','crianca-davi-meio.js','crianca-nina-meio.js','crianca-leo-meio.js'];
 // Já na primeira visita guarda o necessário para abrir sem internet; o resto vem depois, um por vez.
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(BASE)))});
 self.addEventListener('message',e=>{if(e.data==='resto')e.waitUntil((async()=>{const c=await caches.open(C);for(const f of RESTO)if(!await c.match(f))await c.add(f).catch(()=>{})})())});
