@@ -188,6 +188,6 @@ $('#arq').onchange=async v=>{const f=v.target.files[0];v.target.value='';if(!f)r
  const jc=j.cfg||{};if(typeof jc.nome==='string')cfg.nome=jc.nome.slice(0,20);for(const k of['calmo','mesma'])if(typeof jc[k]==='boolean')cfg[k]=jc[k];if(['todas','menina','menino'].includes(jc.crianca))cfg.crianca=jc.crianca;grava('cfg',cfg);quem=0;cal();refazTodos();
  await pais();diz2(n+' gravação(ões) trazida(s). Os ajustes e as palavras marcadas também voltaram.'+(fica?' '+fica+' já existia(m) aqui e não foram mexidas.':''))}catch(e){diz2('Não consegui trazer tudo desta cópia.')}};
 $('#nome').oninput=e=>{cfg.nome=e.target.value.trim();grava('cfg',cfg)};function cal(){document.body.classList.toggle('calmo',cfg.calmo)}$('#calmo').onchange=e=>{cfg.calmo=e.target.checked;grava('cfg',cfg);cal()};cal();
-if('serviceWorker'in navigator&&isSecureContext&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&isSecureContext&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active.postMessage('resto')).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#jogo').classList.contains('on'))sair()});
 </script></body></html>
