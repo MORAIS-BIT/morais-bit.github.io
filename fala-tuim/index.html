@@ -69,7 +69,7 @@ input[type=text]{font:inherit;padding:10px;border:1px solid #8aa591;border-radiu
 <section class="tela" id="fim"><div class="rosto"></div><h1>Acabou! Muito bem!</h1><p id="fimtxt"></p><button class="grande" data-sair>Tchau!</button></section>
 
 <section class="tela" id="pais"><div><button class="fechar" data-sair>Voltar</button>
-<h2>Como usar</h2><p>Fique junto com ela. São 2 minutos por vez. A criança do desenho mostra a boca, fala, espera e comemora qualquer som. Ninguém diz que ela errou.</p>
+<h2>Como usar</h2><p id="versao">Versão 3, 28/12/2026, com o som do iPhone corrigido.</p><p>Fique junto com ela. São 2 minutos por vez. A criança do desenho mostra a boca, fala, espera e comemora qualquer som. Ninguém diz que ela errou.</p>
 <p>Depois, repita com o objeto de verdade: mostre a bola, diga "bola" e espere uns 5 segundos olhando para ela.</p>
 <p>O aplicativo ajuda a treinar, mas não substitui a fonoaudióloga. Mostre a ela as palavras e o registro abaixo.</p>
 <h2>Ajustes</h2><div class="opc"><label>Nome dela <input type="text" id="nome" maxlength="20"></label></div>
@@ -115,21 +115,34 @@ const op=async(m,f)=>{const d=await abre();return new Promise((ok,no)=>{const r=
 const pega=k=>op('readonly',s=>s.get(k)).catch(()=>null);
 let vez=0,mic=null,ctx=null,tocando=null;
 function ir(id){$$('.tela').forEach(t=>t.classList.toggle('on',t.id===id))}
-function cala(){try{speechSynthesis.cancel()}catch(e){}if(tocando){tocando.pause();tocando=null}rostos.forEach(x=>x.forma('_'))}
+// O iPhone só deixa tocar sem toque o elemento que já tocou num toque da pessoa. Por isso há UM som só, liberado no botão, usado para tudo.
+const SOM=new Audio(),MUDO='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';SOM.preload='auto';let liberado=false;
+function libera(){if(!ctx)try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});if(liberado)return;liberado=true;try{SOM.src=MUDO;SOM.play().catch(()=>{});$('#vid').load()}catch(e){}}
+// Toca um endereço no elemento dado. Devolve true se tocou de verdade e false se o aparelho não deixou.
+function tocaEm(el,src,ritmo=1,ao){return new Promise(r=>{let f=0,foi=0;const fim=v=>{if(f)return;f=1;clearTimeout(t1);clearTimeout(t2);el.onended=el.onpause=el.onerror=el.onplaying=null;if(el.para===fim)el.para=null;if(tocando===el)tocando=null;r(v)};
+ if(el.para)el.para(true);el.onended=el.onpause=el.onerror=el.onplaying=null;el.pause();el.src=src;el.playbackRate=el.defaultPlaybackRate=ritmo;el.preservesPitch=true;el.para=fim;tocando=el;
+ el.onplaying=()=>{foi=1};el.onended=()=>fim(true);el.onpause=()=>{if(foi&&el.paused&&el.currentTime>0)fim(true)};el.onerror=()=>fim(false);
+ const t1=setTimeout(()=>{if(!foi||el.currentTime===0){fim(false);el.pause()}},1500),t2=setTimeout(()=>fim(true),12000);ao&&ao(el);el.play().catch(()=>fim(false))})}
+// Segundo caminho: toca pelo mesmo canal do microfone, que já foi liberado.
+const GUARDA={};async function tocaCanal(p,src,ao){if(!ctx)return false;try{if(ctx.state!=='running')await Promise.race([ctx.resume(),espera(400)]);if(ctx.state!=='running')return false;
+ if(!GUARDA[p]){const b=atob(src.split(',')[1]),x=new Uint8Array(b.length);for(let i=0;i<b.length;i++)x[i]=b.charCodeAt(i);GUARDA[p]=await ctx.decodeAudioData(x.buffer)}
+ return await new Promise(r=>{const o=ctx.createBufferSource(),t0=ctx.currentTime;o.buffer=GUARDA[p];o.connect(ctx.destination);let f=0;const fim=()=>{if(!f){f=1;clearTimeout(t);if(tocando===k)tocando=null;r(true)}},k={pause(){try{o.stop()}catch(e){}fim()}},t=setTimeout(fim,GUARDA[p].duration*1000+600);o.onended=fim;tocando=k;ao(()=>ctx.currentTime-t0);o.start()})}catch(e){return false}}
+function cala(){try{speechSynthesis.cancel()}catch(e){}if(tocando){const t=tocando;tocando=null;t.pause();t.para&&t.para(true)}rostos.forEach(x=>x.forma('_'))}
 function fechaMic(){if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
 function sair(){vez++;cala();fechaMic();paraGrav();ir('inicio')}
 function sintese(t){return new Promise(r=>{if(!('speechSynthesis'in window))return espera(900).then(r);const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.75;u.pitch=1.15;const v=speechSynthesis.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang));if(v)u.voice=v;let f=0;const fim=()=>{if(!f){f=1;r()}};u.onend=u.onerror=fim;setTimeout(fim,2500+t.length*140);speechSynthesis.speak(u)})}
 // Fala com a voz de criança do voz.js e mexe a boca junto. Sem o arquivo, usa a voz do aparelho.
-function voz(t,ros,ritmo=1){const g=VZ[t];const semArquivo=()=>{const t0=performance.now();const pa=g?segue(ros,g.b,()=>(performance.now()-t0)/1000*.8):()=>{};return sintese(t).then(pa)};
- if(!g)return semArquivo();return new Promise(r=>{const a=new Audio(g.s);a.playbackRate=ritmo;a.preservesPitch=true;const pa=segue(ros,g.b,()=>a.currentTime);let f=0;const fim=()=>{if(!f){f=1;pa();r()}},ruim=()=>{if(!f){f=1;pa();tocando=null;semArquivo().then(r)}};a.onended=a.onpause=fim;a.onerror=ruim;tocando=a;setTimeout(fim,9000);a.play().catch(ruim)})}
+async function voz(t,ros,ritmo=1){const g=VZ[t],m=vez;let pa=()=>{};const mexe=tempo=>{pa();pa=segue(ros,g.b,tempo)};
+ if(g){if(await tocaEm(SOM,g.s,ritmo,a=>mexe(()=>a.currentTime))||m!==vez){pa();return}pa();if(await tocaCanal(t,g.s,mexe)||m!==vez){pa();return}pa();const t0=performance.now();mexe(()=>(performance.now()-t0)/1000*.8)}
+ await sintese(t);pa()}
 // Gravação da família: acha onde a voz começa e termina e ajusta a marcação da boca a esse trecho.
 async function marcasDe(p,blob){const g=VZ[p];if(!g||!ctx)return[];try{const b=await ctx.decodeAudioData(await blob.arrayBuffer()),x=b.getChannelData(0),n=Math.round(b.sampleRate/50),e=[];for(let i=0;i+n<x.length;i+=n){let s=0;for(let j=i;j<i+n;j++)s+=x[j]*x[j];e.push(Math.sqrt(s/n))}const lim=Math.max(...e)*.15,a=e.findIndex(v=>v>lim)/50,z=(e.length-[...e].reverse().findIndex(v=>v>lim))/50,m=g.b,i0=m[0][0],i1=m[m.length-1][0];return m.map(([t,f])=>[a+(t-i0)/(i1-i0)*(z-a),f])}catch(e){return[]}}
-function midia(el,blob){return new Promise(r=>{const u=URL.createObjectURL(blob);let f=0;const fim=()=>{if(!f){f=1;URL.revokeObjectURL(u);r()}};el.src=u;el.onended=el.onerror=el.onpause=fim;tocando=el;setTimeout(fim,12000);el.play().catch(fim)})}
+async function midia(el,blob,ao){const u=URL.createObjectURL(blob);try{return await tocaEm(el,u,1,ao)}finally{URL.revokeObjectURL(u)}}
 async function diz(p,jogo,ritmo){const g=await pega(p);
  if(g&&g.type.startsWith('video')&&jogo){$('#amigo').style.display='none';$('#vid').style.display='block';await midia($('#vid'),g);return}
  $('#vid').style.display='none';$('#amigo').style.display='';
  const ros=rostoDe('amigo');if(!g)return voz(p,ros,ritmo);
- const el=g.type.startsWith('video')?document.createElement('video'):new Audio(),pa=segue(ros,await marcasDe(p,g),()=>el.currentTime);await midia(el,g);pa()}
+ const ma=await marcasDe(p,g);let pa=()=>{};const ok=await midia(SOM,g,a=>{pa=segue(ros,ma,()=>a.currentTime)});pa();if(!ok)return voz(p,ros,ritmo)}
 async function abreMic(){if(mic)return true;try{const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});mic=m;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();return true}catch(e){return false}}
 let tentou=null;
 // Mede o ruído da sala ANTES da palavra, para a resposta imediata dela não ser confundida com ruído. Usa a parte mais quieta do trecho. Não grava nada.
@@ -148,7 +161,7 @@ function festa(){const f=$('#fig');f.classList.remove('pula');void f.offsetWidth
 const hoje=()=>new Date().toLocaleDateString('pt-BR');
 function marca(p){const r=ler('reg',{});const d=r[hoje()]=r[hoje()]||{};d[p]=(d[p]||0)+1;grava('reg',r)}
 let pula=null,feitas=[];
-async function brincar(){const m=++vez;feitas=[];ir('jogo');if(!ctx)try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}await abreMic();if(m!==vez){fechaMic();return}
+async function brincar(){libera();const m=++vez;feitas=[];ir('jogo');if(!ctx)try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}await abreMic();if(m!==vez){fechaMic();return}
  const l=P.filter(p=>ativas.includes(p[0]));const fim=Date.now()+120000;let i=0;
  while(m===vez&&Date.now()<fim){const[p,e]=l[i++%l.length];await rodada(p,e,m);if(m===vez&&!cfg.mesma)await outra()}
  if(m!==vez)return;fechaMic();cala();const u=[...new Set(feitas)];
@@ -160,7 +173,7 @@ async function rodada(p,e,m){let saiu=false;pula=()=>{saiu=true;cala();tentou&&t
 let repete=false;
 $('#ouvir').onclick=()=>{if(tentou){repete=true;tentou()}};$('#falou').onclick=()=>tentou&&tentou();$('#prox').onclick=()=>pula&&pula();
 $('#bt-brincar').onclick=brincar;$('#bt-quero').onclick=()=>ir('quero');$$('[data-sair]').forEach(b=>b.onclick=sair);
-Q.forEach(([p,e,f])=>{const b=document.createElement('button');b.className='cart';const s=document.createElement('span');s.textContent=e;b.append(s,p);b.onclick=async()=>{cala();$$('.cart').forEach(c=>c.classList.remove('ativo'));b.classList.add('ativo');await voz(f,rostoDe('pede'));b.classList.remove('ativo')};$('.grade').append(b)});
+Q.forEach(([p,e,f])=>{const b=document.createElement('button');b.className='cart';const s=document.createElement('span');s.textContent=e;b.append(s,p);b.onclick=async()=>{libera();cala();$$('.cart').forEach(c=>c.classList.remove('ativo'));b.classList.add('ativo');await voz(f,rostoDe('pede'));b.classList.remove('ativo')};$('.grade').append(b)});
 let seg;const bp=$('#bt-pais');const comeca=()=>{clearTimeout(seg);seg=setTimeout(()=>{pais();ir('pais')},2000)},solta=()=>clearTimeout(seg);
 bp.onpointerdown=comeca;bp.onpointerup=bp.onpointerleave=bp.onpointercancel=solta;bp.oncontextmenu=e=>e.preventDefault();bp.onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' '))comeca()};bp.onkeyup=solta;
 let rec=null;function paraGrav(){if(rec&&rec.state!=='inactive')rec.stop()}
@@ -172,7 +185,7 @@ async function pais(){$('#nome').value=cfg.nome;$('#calmo').checked=cfg.calmo;$$
  for(const[p,e]of P){const g=await pega(p);const d=document.createElement('div');d.className='lin';const c=document.createElement('input');c.type='checkbox';c.checked=ativas.includes(p);c.setAttribute('aria-label','Usar '+p);
   c.onchange=()=>{const x=c.checked?[...ativas,p]:ativas.filter(a=>a!==p);if(!x.length){c.checked=true;avisa('Deixe pelo menos uma palavra marcada.');return}ativas=x;grava('ativas',x)};
   const b=document.createElement('b');b.textContent=e+' '+p;d.append(c,b);const mk=(t,f)=>{const k=document.createElement('button');k.textContent=t;k.onclick=()=>f(k);d.append(k)};
-  mk('Gravar voz',k=>gravar(p,false,k));mk('Gravar vídeo',k=>gravar(p,true,k));if(g){mk('Ouvir',()=>{cala();midia(new Audio(),g)});mk('Tirar',async()=>{if(!confirm('Apagar a gravação de "'+p+'"? Não dá para desfazer.'))return;await op('readwrite',o=>o.delete(p));pais()})}n.push(d)}
+  mk('Gravar voz',k=>gravar(p,false,k));mk('Gravar vídeo',k=>gravar(p,true,k));if(g){mk('Ouvir',()=>{libera();cala();midia(SOM,g)});mk('Tirar',async()=>{if(!confirm('Apagar a gravação de "'+p+'"? Não dá para desfazer.'))return;await op('readwrite',o=>o.delete(p));pais()})}n.push(d)}
  L.replaceChildren(...n);const r=ler('reg',{}),R=Object.keys(r).slice(-14).reverse().map(k=>{const x=document.createElement('p');x.textContent=k+': '+Object.entries(r[k]).map(([a,b])=>a+' ('+b+')').join(', ');return x});
  if(!R.length){const x=document.createElement('p');x.textContent='Ainda não há registro. Ele aparece depois da primeira brincadeira.';R.push(x)}$('#reg').replaceChildren(...R)}
 // Cópia das gravações: um arquivo baixado no próprio aparelho. Nenhum envio.
